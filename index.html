@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AURA-45 — Molecular & Chemical Composition Atlas | Laboratory of K</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+         :root {
+            --bg: #f6f5f9;
+            --surface: #ffffff;
+            --surface-2: #efecf5;
+            --ink: #14111f;
+            --muted: #5d5770;
+            --line: rgba(20, 17, 31, 0.12);
+            --purple: #6f2dbd;
+            --purple-bright: #9b5de5;
+            --purple-glow: rgba(155, 93, 229, 0.25);
+            --teal: #0e7c7b;
+            --amber: #b4690e;
+            --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+            --sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 28px;
+            background: rgba(246, 245, 249, 0.82);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 35% 35%, #d8b4fe, var(--purple));
+            box-shadow: 0 0 12px var(--purple-glow);
+        }
+        
+        .topbar-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+        }
+        
+        .pill {
+            padding: 5px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink);
+        }
+        /* Layout */
+        
+        .shell {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 28px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            align-items: start;
+        }
+        
+        @media (max-width: 1024px) {
+            .shell {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .hero {
+            grid-column: 1 / -1;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 28px 32px;
+            display: grid;
+            grid-template-columns: 1.35fr 0.65fr;
+            gap: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: -120px -120px auto auto;
+            width: 420px;
+            height: 420px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(155, 93, 229, 0.16), transparent 70%);
+            pointer-events: none;
+        }
+        
+        .eyebrow {
+            font-family: var(--mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--purple);
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            margin: 0 0 12px;
+            font-size: clamp(28px, 4vw, 44px);
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+        }
+        
+        .lead {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+            max-width: 66ch;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            align-content: center;
+        }
+        
+        .stat {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+        
+        .stat-k {
+            font-family: var(--mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.08em;
+        }
+        
+        .stat-v {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 4px;
+            color: var(--purple);
+        }
+        
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 24px;
+        }
+        
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .card-title {
+            font-family: var(--mono);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            margin: 0;
+        }
+        
+        .viewport {
+            position: relative;
+            height: 460px;
+            border-radius: 16px;
+            background: radial-gradient(circle at 50% 42%, rgba(155, 93, 229, 0.18), rgba(255, 255, 255, 0.92) 58%, #ece8f3 100%);
+            border: 1px solid var(--line);
+            overflow: hidden;
+        }
+        
+        #scene {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+        
+        #scene:active {
+            cursor: grabbing;
+        }
+        
+        .hud-overlay {
+            position: absolute;
+            inset: 14px 14px auto 14px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        
+        button {
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        
+        button:hover {
+            border-color: var(--purple);
+            color: var(--purple);
+        }
+        
+        button.active {
+            background: var(--purple);
+            color: #fff;
+            border-color: var(--purple);
+        }
+        
+        .prompt-box {
+            background: #120f1d;
+            color: #ede9fe;
+            border-radius: 14px;
+            padding: 18px;
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            border: 1px solid rgba(155, 93, 229, 0.35);
+            max-height: 310px;
+            overflow: auto;
+        }
+        
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .chem-list {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .chem-item {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px 16px;
+            background: var(--bg);
+            transition: border-color 0.15s ease, transform 0.15s ease;
+            cursor: pointer;
+        }
+        
+        .chem-item:hover,
+        .chem-item.selected {
+            border-color: var(--purple);
+            background: #faf7ff;
+        }
+        
+        .chem-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+        }
+        
+        .chem-name {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .chem-formula {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--purple);
+            background: rgba(111, 45, 189, 0.09);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        
+        .chem-meta {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        
+        .formula-card {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+        
+        .formula-card:hover {
+            border-color: var(--purple);
+            transform: translateY(-2px);
+        }
+        
+        .formula-thumb {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            background: #ece8f3;
+        }
+        
+        .formula-body {
+            padding: 14px 16px;
+            display: grid;
+            gap: 6px;
+        }
+        
+        .formula-tag {
+            font-family: var(--mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--purple);
+        }
+        
+        .formula-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .formula-desc {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.45;
+            margin: 0;
+        }
+        
+        .formula-ref {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 4px 8px;
+            width: fit-content;
+            margin-top: 2px;
+        }
+        
+        .full-span {
+            grid-column: 1 / -1;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        th,
+        td {
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+        
+        th {
+            font-family: var(--mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+        
+        .table-wrap {
+            overflow-x: auto;
+        }
+        
+        .footer {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 4px 36px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <span>HOLOGEO // AURA-45 ATLAS</span>
+            <span style="color: var(--muted);">by Laboratory of K</span>
+        </div>
+        <div class="topbar-meta">
+            <span class="pill">CONCEITO 2045</span>
+            <span class="pill">PAN-CORONAVÍRUS</span>
+            <span id="fps">60 FPS</span>
+        </div>
+    </header>
+
+    <main class="shell">
+        <section class="hero">
+            <div>
+                <div class="eyebrow">Adaptive Universal Respiratory Armor · Composição Química &amp; Prompt Mestre</div>
+                <h1>AURA-45</h1>
+                <p class="lead">
+                    Vacina pan-coronavírus de dupla ação imunológica: mosaico de epítopos conservados (RBD Classe 4, peptídeo de fusão e S2), adjuvantes 100% naturais, nanovetores biomiméticos e edição epigenética temporária (TRIM) — sem agulhas e sem cadeia de frio.
+                </p>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-k">Janela TRIM</div>
+                    <div class="stat-v">6–12m</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-k">Estabilidade</div>
+                    <div class="stat-v">25°C / 1a</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-k">Adjuvantes</div>
+                    <div class="stat-v">100% Bio</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-k">Administração</div>
+                    <div class="stat-v">Mucosal</div>
+                </div>
+            </div>
+        </section>
+
+        <div style="display: grid; gap: 24px;">
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Visualizador 3D — Núcleo Líquido Roxo &amp; Camadas AURA-45</h2>
+                    <span class="pill" style="font-family: var(--mono); font-size: 11px;" id="active-layer-label">Camada: Nanovetor Híbrido</span>
+                </div>
+                <div class="viewport">
+                    <canvas id="scene"></canvas>
+                    <div class="hud-overlay">
+                        <span>ARRASTE PARA ROTACIONAR · SCROLL PARA ZOOM</span>
+                        <span id="coords">AZ 0° · EL 18°</span>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="active" data-mode="orb">Nanovetor 3D</button>
+                    <button data-mode="helix">Mosaico S2 / RBD</button>
+                    <button data-mode="trim">Edição TRIM</button>
+                    <button id="toggle-spin">Pausar Rotação</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Composição Química da Vacina</h2>
+                    <button id="copy-prompt">Copiar</button>
+                </div>
+                <div class="prompt-box" id="master-prompt"></div>
+            </section>
+        </div>
+
+        <section class="card">
+            <div class="card-head">
+                <h2 class="card-title">Assinaturas Químicas &amp; Adjuvantes Naturais</h2>
+                <span class="pill" style="font-family: var(--mono); font-size: 11px;" id="chem-count">5 ativos</span>
+            </div>
+            <div class="tabs" id="category-tabs">
+                <button class="active" data-cat="all">Todos</button>
+                <button data-cat="adjuvant">Adjuvantes</button>
+                <button data-cat="vector">Nanovetores</button>
+                <button data-cat="epigenetic">TRIM / Antígeno</button>
+            </div>
+            <div class="chem-list" id="chem-list"></div>
+        </section>
+
+        <section class="card full-span">
+            <div class="card-head">
+                <h2 class="card-title">Catálogo 3D — 5 Fórmulas do Master Prompt</h2>
+                <span class="pill" style="font-family: var(--mono); font-size: 11px;">REF: 1.jpeg – 5.jpeg</span>
+            </div>
+            <div class="gallery-grid" id="formula-gallery"></div>
+        </section>
+
+        <section class="card full-span">
+            <div class="card-head">
+                <h2 class="card-title">Matriz de Formulação — Substituição de Adjuvantes Sintéticos</h2>
+                <span class="pill" style="font-family: var(--mono); font-size: 11px;">ABS · GRATK · OMS</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ingrediente Natural</th>
+                            <th>Origem Sustentável</th>
+                            <th>Função Imunológica</th>
+                            <th>Substitui</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Saponinas triterpênicas (QS-21)</strong></td>
+                            <td><em>Quillaja saponaria</em> (cultura celular / manejo)</td>
+                            <td>Via PERK em células dendríticas, apresentação cruzada e CD8+ T</td>
+                            <td>Alúmen (Th2)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Flavonoides &amp; fenólicos raros</strong></td>
+                            <td><em>Uncaria</em> spp., <em>Bauhinia</em> spp.</td>
+                            <td>Maturação dendrítica e equilíbrio Th1/Th2</td>
+                            <td>Esqualeno sintético</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Peptídeos antimicrobianos botânicos</strong></td>
+                            <td>Defensinas e snakinas (<em>Arabidopsis</em>, <em>Solanum</em>)</td>
+                            <td>Imunomodulação, entrega mucosal e ação antiviral</td>
+                            <td>CPP sintéticos</td>
+                        </tr>
+                        <tr>
+                            <td><strong>α-GalCer marinho</strong></td>
+                            <td>Via biotecnológica inspirada em <em>Agelas</em> spp.</td>
+                            <td>Ativação de células iNKT e ajuda universal T</td>
+                            <td>Agonistas sintéticos TLR</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Exopolissacarídeos sulfatados</strong></td>
+                            <td><em>Dunaliella salina</em>, <em>Nannochloropsis</em> spp.</td>
+                            <td>Estabilização térmica, mucoadesão e biofábrica</td>
+                            <td>Surfactantes sintéticos</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>AURA-45 · Adaptive Universal Respiratory Armor (2045)</span>
+            <span>Interface inspirada em HoloGeo // Laboratory of K</span>
+        </footer>
+    </main>
+
+    <script>
+        const MASTER_PROMPT = `Composição Química Resumida — AURA-45 (Grau Máximo Natural)
+
+A AURA-45 é estruturada como uma formulação de base bio-inspirada e máxima naturalidade, separando o que pode ser 100% natural/biológico do que exige engenharia molecular avançada (conceito 2045).
+
+Fórmula 1 — Base Adjuvante & Estabilizadora (Grau Natural: 99–100%) [ref: 4.jpeg]
+
+Saponinas triterpênicas (QS-21 e análogos): Quillaja saponaria (cultura celular/manejo). Ativam a via PERK e CD8+ T.
+
+Flavonoides e fenólicos raros: Uncaria spp. / Bauhinia spp. Modulam Th1/Th2 e maturação dendrítica.
+
+Peptídeos antimicrobianos botânicos: Defensinas e snakinas (Arabidopsis / Solanum).
+
+Função dupla: imuno-alerta e entrega mucosal.
+
+α-Galactosilceramida: Glicolipídeo de origem/rota biotecnológica inspirada em esponjas marinhas (Agelas spp.). Recruta células iNKT.
+
+Exopolissacarídeos sulfatados: Dunaliella salina / Nannochloropsis spp. Estabilização térmica, mucoadesão e veículo salino.
+
+Fórmula 2 — Antígeno Pan-Coronavírus (Grau Natural: ~85–95% Bio-idêntico) [ref: 3.jpeg]
+
+Mosaico de super-epítopos: RBD de classe 4, peptídeo de fusão e subunidade S2.
+
+Grau de naturalidade: Proteínas/epítopos biologicamente inspirados em alvos conservados, porém desenhados computacionalmente e expressos em biofábricas (ex.: microalgas).
+
+Fórmula 3 — Nanovetor Biomimético (Grau Natural: ~80–90% Biomimético) [ref: 2.jpeg]
+
+Invólucro: Membranas de eritrócitos (RBC) e exossomos.
+
+Matriz interna: Polímeros biodegradáveis acoplados ao núcleo.
+
+Grau de naturalidade: Alta mimetização celular, com fração polimérica de engenharia para cinética controlada.
+
+Fórmula 4 — Módulo Epigenético TRIM (Grau Natural: Baixo / Sintético-Programável) [ref: 1.jpeg]
+
+Componentes: Oligonucleotídeos CRISPR-dCas9 (DNMT/TET) para imunidade treinada transitória (6–12 meses).
+
+Grau de naturalidade: Não é natural em sentido estrito; é uma camada de biotecnologia programável (para maximizar naturalidade estrita, esta fórmula seria removida ou substituída por beta-glucanas naturais).
+
+Fórmula 5 — Veículo de Entrega Sem Agulha (Grau Natural: ~95% Bio-compatível) [ref: 5.jpeg]
+
+Spray nasal mucosal (IgA secretora): Pó liofilizado em salina com exopolissacarídeos.
+Adesivo de microagulhas dissolvíveis: Matriz solúvel de reforço sem resíduos perfurocortantes.`;
+
+        document.getElementById("master-prompt").textContent = MASTER_PROMPT;
+
+        document.getElementById("copy-prompt").addEventListener("click", async(e) => {
+            try {
+                await navigator.clipboard.writeText(MASTER_PROMPT);
+                e.target.textContent = "Copiado!";
+                setTimeout(() => (e.target.textContent = "Copiar"), 1600);
+            } catch {
+                e.target.textContent = "Erro ao copiar";
+            }
+        });
+
+        const FORMULAS_3D = [{
+            tag: "Fórmula 1 · 99–100% Natural",
+            ref: "4.jpeg",
+            title: "Base Adjuvante & Estabilizadora",
+            desc: "Saponinas QS-21, flavonoides raros, defensinas, α-GalCer e EPS de microalgas.",
+            src: "4.jpeg",
+            mode: "orb"
+        }, {
+            tag: "Fórmula 2 · ~85–95% Bio-idêntico",
+            ref: "3.jpeg",
+            title: "Antígeno Pan-Coronavírus",
+            desc: "Mosaico de super-epítopos: RBD Classe 4, peptídeo de fusão e subunidade S2.",
+            src: "3.jpeg",
+            mode: "helix"
+        }, {
+            tag: "Fórmula 3 · ~80–90% Biomimético",
+            ref: "2.jpeg",
+            title: "Nanovetor Híbrido",
+            desc: "Vesícula com membranas RBC/exossomos e polímeros biodegradáveis.",
+            src: "2.jpeg",
+            mode: "orb"
+        }, {
+            tag: "Fórmula 4 · Sintético-Programável",
+            ref: "1.jpeg",
+            title: "Módulo Epigenético TRIM",
+            desc: "Oligonucleotídeos CRISPR-dCas9 (DNMT/TET) para imunidade treinada (6–12m).",
+            src: "1.jpeg",
+            mode: "trim"
+        }, {
+            tag: "Fórmula 5 · ~95% Bio-compatível",
+            ref: "5.jpeg",
+            title: "Entrega Sem Agulha (Mucosal)",
+            desc: "Spray nasal de IgA secretora + adesivo de microagulhas dissolvíveis.",
+            src: "5.jpeg",
+            mode: "helix"
+        }];
+
+        const galleryEl = document.getElementById("formula-gallery");
+        galleryEl.innerHTML = FORMULAS_3D.map(
+            (f) => `
+            <article class="formula-card" data-mode="${f.mode}" style="cursor:pointer;">
+                <img class="formula-thumb" src="${f.src}" alt="${f.title}" loading="lazy" />
+                <div class="formula-body">
+                    <span class="formula-tag">${f.tag}</span>
+                    <h3 class="formula-title">${f.title}</h3>
+                    <p class="formula-desc">${f.desc}</p>
+                    <span class="formula-ref">ref: ${f.ref}</span>
+                </div>
+            </article>`
+        ).join("");
+
+        const COMPOUNDS = [{
+            id: "qs21",
+            cat: "adjuvant",
+            name: "Saponinas Triterpênicas (QS-21)",
+            formula: "C92H148O46",
+            role: "Ativa via PERK em células dendríticas, apresentação cruzada e resposta CD8+ T.",
+            layer: "Camada: Adjuvante Saponínico"
+        }, {
+            id: "flav",
+            cat: "adjuvant",
+            name: "Flavonoides & Fenólicos Raros",
+            formula: "C15H10O6+",
+            role: "Modula metabolismo imunológico e equilibra Th1/Th2 sem irritação excessiva.",
+            layer: "Camada: Modulação Fenólica"
+        }, {
+            id: "agalcer",
+            cat: "adjuvant",
+            name: "α-Galactosilceramida (α-GalCer)",
+            formula: "C48H95NO9",
+            role: "Recruta células iNKT para ajuda universal de células T e amplificação humoral.",
+            layer: "Camada: Glicolipídeo iNKT"
+        }, {
+            id: "eps",
+            cat: "vector",
+            name: "Exopolissacarídeos Sulfatados & Nanovetor",
+            formula: "(C6H10O8S)n",
+            role: "Vesícula híbrida RBC/exossomo + polímeros biodegradáveis para IgA mucosal.",
+            layer: "Camada: Nanovetor Híbrido"
+        }, {
+            id: "trim",
+            cat: "epigenetic",
+            name: "Mosaico S2/RBD + Oligonucleotídeos TRIM",
+            formula: "dCas9-DNMT/TET",
+            role: "Epítopos conservados (RBD Classe 4, fusão, S2) + imunidade treinada reversível.",
+            layer: "Camada: Rede Epigenética TRIM"
+        }];
+
+        const chemList = document.getElementById("chem-list");
+        const activeLayerLabel = document.getElementById("active-layer-label");
+        let currentCat = "all";
+        let selectedId = "eps";
+
+        function renderCompounds() {
+            const filtered = COMPOUNDS.filter((c) => currentCat === "all" || c.cat === currentCat);
+            document.getElementById("chem-count").textContent = `${filtered.length} ativos`;
+            chemList.innerHTML = filtered
+                .map(
+                    (c) => `
+          <article class="chem-item ${c.id === selectedId ? "selected" : ""}" data-id="${c.id}">
+            <div class="chem-top">
+              <span class="chem-name">${c.name}</span>
+              <span class="chem-formula">${c.formula}</span>
+            </div>
+            <div class="chem-meta">${c.role}</div>
+          </article>`
+                )
+                .join("");
+
+            chemList.querySelectorAll(".chem-item").forEach((el) => {
+                el.addEventListener("click", () => {
+                    selectedId = el.dataset.id;
+                    const item = COMPOUNDS.find((x) => x.id === selectedId);
+                    if (item) activeLayerLabel.textContent = item.layer;
+                    renderCompounds();
+                });
+            });
+        }
+        renderCompounds();
+
+        document.querySelectorAll("#category-tabs button").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#category-tabs button").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentCat = btn.dataset.cat;
+                renderCompounds();
+            });
+        });
+
+        // Lightweight interactive 3D HoloGeo Canvas renderer
+        const canvas = document.getElementById("scene");
+        const ctx = canvas.getContext("2d");
+        let mode = "orb";
+        let spinning = true;
+        let az = 0.4;
+        let el = 0.3;
+        let zoom = 1;
+        let dragging = false;
+        let lastX = 0,
+            lastY = 0;
+
+        function setSceneMode(nextMode) {
+            mode = nextMode;
+            document.querySelectorAll(".controls button[data-mode]").forEach((b) => {
+                b.classList.toggle("active", b.dataset.mode === nextMode);
+            });
+        }
+
+        document.querySelectorAll(".controls button[data-mode]").forEach((btn) => {
+            btn.addEventListener("click", () => setSceneMode(btn.dataset.mode));
+        });
+
+        galleryEl.querySelectorAll(".formula-card").forEach((card) => {
+            card.addEventListener("click", () => {
+                setSceneMode(card.dataset.mode);
+                canvas.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            });
+        });
+
+        const spinBtn = document.getElementById("toggle-spin");
+        spinBtn.addEventListener("click", () => {
+            spinning = !spinning;
+            spinBtn.textContent = spinning ? "Pausar Rotação" : "Retomar Rotação";
+        });
+
+        canvas.addEventListener("pointerdown", (e) => {
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        window.addEventListener("pointerup", () => (dragging = false));
+        window.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            az += (e.clientX - lastX) * 0.008;
+            el = Math.max(-1.2, Math.min(1.2, el + (e.clientY - lastY) * 0.008));
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        canvas.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            zoom = Math.max(0.65, Math.min(1.5, zoom - e.deltaY * 0.0008));
+        }, {
+            passive: false
+        });
+
+        function resize() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        function project(x, y, z, cx, cy, scale) {
+            const cosA = Math.cos(az),
+                sinA = Math.sin(az);
+            const cosE = Math.cos(el),
+                sinE = Math.sin(el);
+            const x1 = x * cosA - z * sinA;
+            const z1 = x * sinA + z * cosA;
+            const y2 = y * cosE - z1 * sinE;
+            const z2 = y * sinE + z1 * cosE;
+            const p = 420 / (420 + z2 * scale);
+            return {
+                sx: cx + x1 * scale * p,
+                sy: cy + y2 * scale * p,
+                z: z2,
+                p
+            };
+        }
+
+        const nodes = [];
+        const totalNodes = 64;
+        const golden = Math.PI * (3 - Math.sqrt(5));
+        for (let i = 0; i < totalNodes; i++) {
+            const y = 1 - (i / (totalNodes - 1)) * 2;
+            const r = Math.sqrt(Math.max(0, 1 - y * y));
+            const theta = golden * i;
+            nodes.push({
+                x: Math.cos(theta) * r,
+                y,
+                z: Math.sin(theta) * r
+            });
+        }
+
+        let lastTime = performance.now();
+        let frameCount = 0;
+        let fpsTimer = lastTime;
+
+        function draw(now) {
+            const dt = (now - lastTime) / 1000;
+            lastTime = now;
+            if (spinning && !dragging) az += dt * 0.65;
+
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2;
+            const cy = h / 2;
+            const scale = Math.min(w, h) * 0.34 * zoom;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const grad = ctx.createRadialGradient(cx - scale * 0.18, cy - scale * 0.18, scale * 0.05, cx, cy, scale * 0.85);
+            grad.addColorStop(0, "rgba(233, 213, 255, 0.95)");
+            grad.addColorStop(0.42, "rgba(139, 92, 246, 0.82)");
+            grad.addColorStop(0.85, "rgba(88, 28, 135, 0.68)");
+            grad.addColorStop(1, "rgba(88, 28, 135, 0)");
+            ctx.beginPath();
+            ctx.arc(cx, cy, scale * 0.78, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.strokeStyle = "rgba(111, 45, 189, 0.32)";
+            ctx.lineWidth = 1.4;
+            for (let r = 0; r < 3; r++) {
+                ctx.beginPath();
+                ctx.ellipse(0, 0, scale * (1.02 + r * 0.12), scale * (0.34 + r * 0.08), az * 0.5 + r * 0.8, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            const pts = nodes.map((n, idx) => {
+                let nx = n.x,
+                    ny = n.y,
+                    nz = n.z;
+                if (mode === "helix") {
+                    const t = (idx / totalNodes) * Math.PI * 4;
+                    nx = Math.cos(t) * 0.75;
+                    ny = (idx / totalNodes) * 2 - 1;
+                    nz = Math.sin(t) * 0.75;
+                } else if (mode === "trim") {
+                    const pulse = 1 + 0.16 * Math.sin(now * 0.004 + idx);
+                    nx *= pulse;
+                    ny *= pulse;
+                    nz *= pulse;
+                }
+                return project(nx, ny, nz, cx, cy, scale);
+            });
+
+            ctx.strokeStyle = "rgba(111, 45, 189, 0.16)";
+            ctx.lineWidth = 1;
+            for (let i = 0; i < pts.length; i++) {
+                for (let j = i + 1; j < pts.length; j++) {
+                    const dx = pts[i].sx - pts[j].sx;
+                    const dy = pts[i].sy - pts[j].sy;
+                    if (dx * dx + dy * dy < 36 * zoom * zoom) {
+                        ctx.beginPath();
+                        ctx.moveTo(pts[i].sx, pts[i].sy);
+                        ctx.lineTo(pts[j].sx, pts[j].sy);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            pts.sort((a, b) => a.z - b.z).forEach((pt) => {
+                const radius = Math.max(2, (4.6 + pt.z * 2.2) * zoom);
+                ctx.beginPath();
+                ctx.arc(pt.sx, pt.sy, radius, 0, Math.PI * 2);
+                ctx.fillStyle = pt.z > 0 ? "#6f2dbd" : "#c4b5fd";
+                ctx.fill();
+            });
+
+            document.getElementById("coords").textContent =
+                `AZ ${Math.round(((az * 180) / Math.PI) % 360)}° · EL ${Math.round((el * 180) / Math.PI)}°`;
+
+            frameCount++;
+            if (now - fpsTimer >= 600) {
+                document.getElementById("fps").textContent = `${Math.round((frameCount * 1000) / (now - fpsTimer))} FPS`;
+                frameCount = 0;
+                fpsTimer = now;
+            }
+            requestAnimationFrame(draw);
+        }
+        requestAnimationFrame(draw);
+    </script>
+</body>
+
+</html>
